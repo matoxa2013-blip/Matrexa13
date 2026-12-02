@@ -1,4 +1,4 @@
-name: Build HTML to APK
+name: Создание APK-файла из HTML
 
 on:
   push:
@@ -22,19 +22,17 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Подготовка папки с сайтом
-        run: |
-          mkdir -p www
-          cp index.html www/
-
-      - name: Инициализация Capacitor и создание Android проекта
+      - name: Инициализация Capacitor и сборка проекта
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Doors Fortnite" "com.doors.fortnite" --web-dir=www
+          mkdir -p www
+          cp index.html www/
+          npx cap init "Matrexa13" "com.matrexa13.app" --web-dir=www
           npx cap add android
+          npx cap sync android
 
       - name: Сборка APK файла
         run: |
@@ -45,5 +43,5 @@ jobs:
       - name: Загрузка готового APK
         uses: actions/upload-artifact@v4
         with:
-          name: doorsFortnite-apk
+          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
