@@ -1,47 +1,38 @@
-name: Создание APK-файла из HTML
+name: Build Clean APK
 
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Скачивание вашего HTML файла
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Настройка Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
-      - name: Настройка Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
-      - name: Инициализация Capacitor и сборка проекта
+      - name: Prepare Web Assets
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
           mkdir -p www
           cp index.html www/
+
+      - name: Build Capacitor APK
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Matrexa13" "com.matrexa13.app" --web-dir=www
           npx cap add android
           npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Сборка APK файла
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Загрузка готового APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: Matrexa13-Clean-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
